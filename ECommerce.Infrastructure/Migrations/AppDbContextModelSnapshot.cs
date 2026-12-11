@@ -37,6 +37,23 @@ namespace ECommerce.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Jeans"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Sweaters"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "sets"
+                        });
                 });
 
             modelBuilder.Entity("ECommerce.Domain.Entities.Product", b =>

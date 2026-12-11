@@ -22,6 +22,10 @@ namespace ECommerce.Infrastructure.Data
             modelBuilder.Entity<Category>(entity =>
             {
                 entity.Property(c => c.Name).IsRequired().HasMaxLength(100);
+                entity.HasData(
+    new Category { Id = 1, Name = "Jeans" },
+    new Category { Id = 2, Name = "Sweaters" },
+    new Category { Id = 3, Name = "sets" });
             });
 
             modelBuilder.Entity<Product>(entity =>

@@ -1,0 +1,42 @@
+<mat-toolbar class="topbar">
+  <a routerLink="/products" class="brand">
+    <mat-icon>storefront</mat-icon>
+    <span>Mini Shop</span>
+  </a>
+
+  <span class="spacer"></span>
+
+  <a mat-button routerLink="/products" routerLinkActive="active">Products</a>
+
+  @if (auth.isLoggedIn()) {
+    <button mat-button [matMenuTriggerFor]="userMenu">
+      <mat-icon>account_circle</mat-icon>
+      {{ auth.fullName() }}
+    </button>
+    <mat-menu #userMenu="matMenu">
+      <a mat-menu-item routerLink="/account">
+        <mat-icon>person</mat-icon>
+        <span>My account</span>
+      </a>
+      <button mat-menu-item (click)="auth.logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Logout</span>
+      </button>
+    </mat-menu>
+  } @else {
+    <a mat-button routerLink="/login">Login</a>
+    <a mat-flat-button routerLink="/register">Register</a>
+  }
+
+  <button
+    mat-icon-button
+    type="button"
+    (click)="theme.toggle()"
+    [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
+    <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
+</mat-toolbar>
+
+<main class="container">
+  <router-outlet />
+</main>

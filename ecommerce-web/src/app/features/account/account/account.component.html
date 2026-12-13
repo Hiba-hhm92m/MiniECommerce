@@ -1,0 +1,11 @@
+<h1>My account</h1>
+
+@if (me(); as m) {
+  <p><strong>Email:</strong> {{ m.email }}</p>
+  <p><strong>Roles:</strong> {{ m.roles.join(', ') }}</p>
+  <p><strong>User id:</strong> {{ m.id }}</p>
+} @else if (error()) {
+  <p class="error">Could not load your account.</p>
+} @else {
+  <p>Loading...</p>
+}

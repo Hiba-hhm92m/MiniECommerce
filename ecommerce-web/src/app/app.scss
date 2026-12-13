@@ -1,0 +1,25 @@
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  gap: 4px;
+  --mat-toolbar-container-background-color: var(--mat-sys-surface-container);
+  --mat-toolbar-container-text-color: var(--mat-sys-on-surface);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+  font: var(--mat-sys-title-large);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.active {
+  background: var(--mat-sys-secondary-container);
+}

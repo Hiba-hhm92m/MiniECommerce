@@ -1,0 +1,13 @@
+<a routerLink="/products">← Back to products</a>
+
+@if (loading()) {
+  <p>Loading...</p>
+} @else if (notFound()) {
+  <p>Product not found.</p>
+} @else if (product(); as p) {
+  <h1>{{ p.name }}</h1>
+  <p class="category">{{ p.categoryName }}</p>
+  <p>{{ p.description }}</p>
+  <p class="price">{{ p.price | currency }}</p>
+  <p>{{ p.stockQuantity > 0 ? p.stockQuantity + ' in stock' : 'Out of stock' }}</p>
+}

@@ -20,6 +20,49 @@ public class ProductService : IProductService
                 p.StockQuantity, p.ImageUrl, p.CategoryId, p.Category.Name))
             .ToListAsync();
 
+    public async Task<PagedResult<ProductDto>> GetPagedAsync(ProductQueryParams q)
+    {
+        // never trust the client: clamp the values
+        var page = Math.Max(1, q.Page);
+        var pageSize = Math.Clamp(q.PageSize, 1, 50);
+
+        var query = _db.Products.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(q.Search))
+        {
+            var term = q.Search.Trim();
+            query = query.Where(p => p.Name.Contains(term));
+        }
+
+        if (q.CategoryId is not null)
+            query = query.Where(p => p.CategoryId == q.CategoryId);
+
+        // count AFTER filtering, BEFORE paging
+        var totalCount = await query.CountAsync();
+
+        // whitelist of sortable fields (never pass a client string to OrderBy)
+        IOrderedQueryable<Product> ordered = (q.SortBy?.ToLowerInvariant(), q.Descending) switch
+        {
+            ("price", false) => query.OrderBy(p => p.Price),
+            ("price", true) => query.OrderByDescending(p => p.Price),
+            ("stock", false) => query.OrderBy(p => p.StockQuantity),
+            ("stock", true) => query.OrderByDescending(p => p.StockQuantity),
+            ("category", false) => query.OrderBy(p => p.Category.Name),
+            ("category", true) => query.OrderByDescending(p => p.Category.Name),
+            (_, true) => query.OrderByDescending(p => p.Name),
+            _ => query.OrderBy(p => p.Name)
+        };
+
+        var items = await ordered
+            .ThenBy(p => p.Id)                       // tie-breaker: keeps page boundaries stable
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(p => new ProductDto(p.Id, p.Name, p.Description, p.Price,
+                p.StockQuantity, p.ImageUrl, p.CategoryId, p.Category.Name))
+            .ToListAsync();
+
+        return new PagedResult<ProductDto>(items, page, pageSize, totalCount);
+    }
     public async Task<ProductDto?> GetByIdAsync(int id) =>
         await _db.Products
             .AsNoTracking()

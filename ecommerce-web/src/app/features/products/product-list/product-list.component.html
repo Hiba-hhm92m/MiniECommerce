@@ -1,13 +1,28 @@
 <h1 class="page-title">Products</h1>
 
+<div class="toolbar">
+  <app-product-filters (filtersChange)="onFilters($event)" />
+
+  <mat-form-field appearance="outline" class="sort" subscriptSizing="dynamic">
+    <mat-label>Sort by</mat-label>
+    <mat-select [value]="sortKey()" (selectionChange)="onSortChange($event.value)">
+      @for (o of sortOptions; track o.key) {
+        <mat-option [value]="o.key">{{ o.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
 @if (loading()) {
   <mat-progress-bar mode="indeterminate" />
-} @else if (error()) {
+}
+
+@if (error()) {
   <p class="form-error">{{ error() }}</p>
-} @else if (products().length === 0) {
-  <p>No products yet.</p>
+} @else if (!loading() && products().length === 0) {
+  <p>No products match your search.</p>
 } @else {
-  <div class="grid">
+  <div class="grid" [class.dimmed]="loading()">
     @for (product of products(); track product.id) {
       <mat-card appearance="outlined" class="product-card">
         <mat-card-header>
@@ -29,3 +44,11 @@
     }
   </div>
 }
+
+<mat-paginator
+  [length]="totalCount()"
+  [pageSize]="query().pageSize"
+  [pageIndex]="query().page - 1"
+  [pageSizeOptions]="[6, 12, 24, 48]"
+  (page)="onPage($event)"
+  showFirstLastButtons />

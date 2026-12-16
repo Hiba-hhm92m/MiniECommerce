@@ -3,6 +3,7 @@ using ECommerce.Application.Interfaces;
 using ECommerce.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ECommerce.Api.Controllers;
 
@@ -14,9 +15,15 @@ public class ProductsController : ControllerBase
 
     public ProductsController(IProductService products) => _products = products;
 
+    /*
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<ProductDto>>> GetAll() =>
         Ok(await _products.GetAllAsync());
+    */
+
+    [HttpGet]
+    public async Task<ActionResult<PagedResult<ProductDto>>> GetAll([FromQuery] ProductQueryParams query) =>
+    Ok(await _products.GetPagedAsync(query));
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ProductDto>> GetById(int id)
@@ -49,6 +56,15 @@ public class ProductsController : ControllerBase
 
     [Authorize(Roles = Roles.Admin)]
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Delete(int id) =>
-        await _products.DeleteAsync(id) ? NoContent() : NotFound();
+    public async Task<IActionResult> Delete(int id)
+    {
+        try
+        {
+            return await _products.DeleteAsync(id) ? NoContent() : NotFound();
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict("This product appears in existing orders and cannot be deleted. Set its stock to 0 instead.");
+        }
+    }
 }

@@ -18,6 +18,8 @@ namespace ECommerce.Infrastructure.Data
 
         public DbSet<Category> Categories => Set<Category>();
         public DbSet<Product> Products => Set<Product>();
+        public DbSet<Order> Orders => Set<Order>();
+        public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -35,6 +37,41 @@ namespace ECommerce.Infrastructure.Data
             {
                 entity.Property(p => p.Name).IsRequired().HasMaxLength(200);
                 entity.Property(p => p.Price).HasPrecision(18, 2);
+            });
+
+            modelBuilder.Entity<Order>(entity =>
+            {
+                entity.Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
+                entity.Property(o => o.TotalAmount).HasPrecision(18, 2);
+                entity.Property(o => o.ShippingFullName).IsRequired().HasMaxLength(150);
+                entity.Property(o => o.ShippingAddress).IsRequired().HasMaxLength(200);
+                entity.Property(o => o.ShippingCity).IsRequired().HasMaxLength(100);
+                entity.Property(o => o.ShippingPostalCode).IsRequired().HasMaxLength(20);
+                entity.Property(o => o.ShippingCountry).IsRequired().HasMaxLength(100);
+
+                // relationship to the Identity user, without a navigation property on Order
+                entity.HasOne<ApplicationUser>()
+                      .WithMany()
+                      .HasForeignKey(o => o.UserId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(o => new { o.UserId, o.CreatedAt });
+            });
+
+            modelBuilder.Entity<OrderItem>(entity =>
+            {
+                entity.Property(i => i.ProductName).IsRequired().HasMaxLength(200);
+                entity.Property(i => i.UnitPrice).HasPrecision(18, 2);
+
+                entity.HasOne(i => i.Order)
+                      .WithMany(o => o.Items)
+                      .HasForeignKey(i => i.OrderId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(i => i.Product)
+                      .WithMany()
+                      .HasForeignKey(i => i.ProductId)
+                      .OnDelete(DeleteBehavior.Restrict);
             });
         }
     }

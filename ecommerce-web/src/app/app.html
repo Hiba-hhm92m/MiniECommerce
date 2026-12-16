@@ -8,6 +8,9 @@
 
   <a mat-button routerLink="/products" routerLinkActive="active">Products</a>
 
+  @if (auth.isAdmin()) {
+    <a mat-button routerLink="/admin/products" routerLinkActive="active">Admin</a>
+  }
   @if (auth.isLoggedIn()) {
     <button mat-button [matMenuTriggerFor]="userMenu">
       <mat-icon>account_circle</mat-icon>

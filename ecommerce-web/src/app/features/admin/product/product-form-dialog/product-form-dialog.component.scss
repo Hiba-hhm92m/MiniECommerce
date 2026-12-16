@@ -1,0 +1,11 @@
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}

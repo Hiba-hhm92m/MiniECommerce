@@ -23,3 +23,18 @@
   color: var(--mat-sys-on-error-container);
   font: var(--mat-sys-label-medium);
 }
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.sort {
+  flex: 0 1 220px;
+}
+
+.dimmed {
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}

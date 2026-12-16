@@ -1,0 +1,50 @@
+<h1 class="page-title">Your cart</h1>
+
+@if (cart.isEmpty()) {
+  <div class="empty">
+    <mat-icon>shopping_cart</mat-icon>
+    <p>Your cart is empty.</p>
+    <a mat-flat-button routerLink="/products">Browse products</a>
+  </div>
+} @else {
+  <div class="layout">
+    <mat-card appearance="outlined" class="lines">
+      @for (item of cart.items(); track item.productId) {
+        <div class="line">
+          <div class="info">
+            <a class="name" [routerLink]="['/products', item.productId]">{{ item.name }}</a>
+            <span class="unit">{{ item.unitPrice | currency }} each</span>
+          </div>
+
+          <div class="qty">
+            <button mat-icon-button (click)="change(item, -1)" [disabled]="item.quantity <= 1"
+                    [attr.aria-label]="'Decrease quantity of ' + item.name">
+              <mat-icon>remove</mat-icon>
+            </button>
+            <span class="qty-value" aria-live="polite">{{ item.quantity }}</span>
+            <button mat-icon-button (click)="change(item, 1)" [disabled]="item.quantity >= item.maxQuantity"
+                    [attr.aria-label]="'Increase quantity of ' + item.name">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+
+          <div class="line-total">{{ item.unitPrice * item.quantity | currency }}</div>
+
+          <button mat-icon-button (click)="cart.remove(item.productId)"
+                  [attr.aria-label]="'Remove ' + item.name">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+    </mat-card>
+
+    <mat-card appearance="outlined" class="summary">
+      <h2>Summary</h2>
+      <div class="row"><span>Items</span><span>{{ cart.itemCount() }}</span></div>
+      <div class="row total"><span>Subtotal</span><span>{{ cart.subtotal() | currency }}</span></div>
+      <p class="hint">Final prices are confirmed by the shop when you place the order.</p>
+      <a mat-flat-button routerLink="/checkout">Checkout</a>
+      <button mat-button (click)="cart.clear()">Clear cart</button>
+    </mat-card>
+  </div>
+}

@@ -1,0 +1,31 @@
+<h1 class="page-title">My orders</h1>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (error()) {
+  <p class="form-error">Could not load your orders.</p>
+} @else if (orders().length === 0) {
+  <p>You haven't placed any orders yet.</p>
+  <a mat-flat-button routerLink="/products">Browse products</a>
+} @else {
+  <div class="list">
+    @for (o of orders(); track o.id) {
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Order #{{ o.id }}</mat-card-title>
+          <mat-card-subtitle>{{ o.createdAt | date: 'medium' }}</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content class="content">
+          <app-order-status [status]="o.status" />
+          <span>{{ o.items.length }} product(s)</span>
+          <strong>{{ o.totalAmount | currency }}</strong>
+        </mat-card-content>
+
+        <mat-card-actions>
+          <a mat-button [routerLink]="['/orders', o.id]">View details</a>
+        </mat-card-actions>
+      </mat-card>
+    }
+  </div>
+}

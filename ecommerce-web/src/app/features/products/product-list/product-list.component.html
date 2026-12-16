@@ -39,6 +39,10 @@
 
         <mat-card-actions>
           <a mat-button [routerLink]="['/products', product.id]">View details</a>
+          <button mat-flat-button (click)="addToCart(product)" [disabled]="product.stockQuantity === 0">
+            <mat-icon>add_shopping_cart</mat-icon>
+            Add
+          </button>
         </mat-card-actions>
       </mat-card>
     }

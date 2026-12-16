@@ -16,6 +16,10 @@ import {
   ProductFilters, ProductFiltersComponent
 } from '../../../shared/components/product-filters/product-filters.component';
 
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { CartService, cartResultMessage } from '../../../core/services/cart.service';
+
 @Component({
   selector: 'app-product-list',
   imports: [
@@ -27,6 +31,8 @@ import {
 })
 export class ProductListComponent {
   private readonly productService = inject(ProductService);
+  private readonly cart = inject(CartService);
+  private readonly snackBar = inject(MatSnackBar);
 
   readonly sortOptions = [
     { key: 'name-asc', label: 'Name (A–Z)', sortBy: 'name', descending: false },
@@ -88,5 +94,10 @@ export class ProductListComponent {
 
   onPage(event: PageEvent): void {
     this.query.update(q => ({ ...q, page: event.pageIndex + 1, pageSize: event.pageSize }));
+  }
+
+  addToCart(product: Product): void {
+    const result = this.cart.add(product);
+    this.snackBar.open(cartResultMessage(result, product.name), 'OK', { duration: 2500 });
   }
 }

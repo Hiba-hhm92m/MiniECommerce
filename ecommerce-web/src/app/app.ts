@@ -9,6 +9,9 @@ import { inject } from '@angular/core';
 import { AuthService } from './core/services/auth.service';
 import { ThemeService } from './core/services/theme.service';
 
+import { MatBadgeModule } from '@angular/material/badge';
+import { CartService } from './core/services/cart.service';
+
 @Component({
   imports: [RouterOutlet,RouterLinkActive,RouterLink,
     MatToolbarModule, MatButtonModule, MatIconModule, MatMenuModule
@@ -21,4 +24,5 @@ export class App {
   protected readonly title = signal('ecommerce-web');
   protected readonly auth = inject(AuthService);
   protected readonly theme = inject(ThemeService);
+  protected readonly cart = inject(CartService);
 }

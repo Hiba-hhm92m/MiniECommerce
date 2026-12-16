@@ -1,0 +1,46 @@
+<h1 class="page-title">Checkout</h1>
+
+<div class="layout">
+  <mat-card appearance="outlined" class="panel">
+    <h2>Shipping details</h2>
+
+    <form id="checkoutForm" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @for (f of fields; track f.name) {
+        <mat-form-field appearance="outline">
+          <mat-label>{{ f.label }}</mat-label>
+          <input matInput [formControlName]="f.name" [attr.autocomplete]="f.autocomplete" />
+          <mat-error>
+            {{ form.controls[f.name].hasError('required') ? f.label + ' is required' : 'Too long' }}
+          </mat-error>
+        </mat-form-field>
+      }
+
+      @for (e of errors(); track e) {
+        <p class="form-error">{{ e }}</p>
+      }
+    </form>
+  </mat-card>
+
+  <mat-card appearance="outlined" class="panel">
+    <h2>Order summary</h2>
+
+    @for (item of cart.items(); track item.productId) {
+      <div class="summary-row">
+        <span>{{ item.quantity }} × {{ item.name }}</span>
+        <span>{{ item.unitPrice * item.quantity | currency }}</span>
+      </div>
+    }
+
+    <div class="summary-row total">
+      <span>Total</span>
+      <span>{{ cart.subtotal() | currency }}</span>
+    </div>
+
+    <p class="hint">Final prices are confirmed by the shop when you place the order.</p>
+
+    <button mat-flat-button type="submit" form="checkoutForm" [disabled]="submitting()">
+      {{ submitting() ? 'Placing order...' : 'Place order' }}
+    </button>
+    <a mat-button routerLink="/cart">Back to cart</a>
+  </mat-card>
+</div>

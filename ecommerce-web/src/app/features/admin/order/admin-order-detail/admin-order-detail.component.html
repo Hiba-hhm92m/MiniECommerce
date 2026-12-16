@@ -1,0 +1,27 @@
+<a routerLink="/admin/orders">← Back to orders</a>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (notFound()) {
+  <p>Order not found.</p>
+} @else if (order(); as o) {
+  <h1 class="page-title">Order #{{ o.id }}</h1>
+
+  <app-order-summary [order]="o" />
+
+  @if (actions().length > 0) {
+    <div class="actions">
+      @for (status of actions(); track status) {
+        <button
+          mat-flat-button
+          [class.secondary]="status === 'Cancelled'"
+          [disabled]="updating()"
+          (click)="change(o, status)">
+          {{ labels[status] }}
+        </button>
+      }
+    </div>
+  } @else {
+    <p class="final">This order is {{ o.status }} and can no longer be changed.</p>
+  }
+}

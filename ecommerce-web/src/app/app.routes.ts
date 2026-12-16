@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard , adminGuard } from './core/guards/auth.guard';
+import { cartNotEmptyGuard } from './core/guards/cart.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'products', pathMatch: 'full' },
@@ -37,6 +38,41 @@ export const routes: Routes = [
   loadComponent: () =>
     import('./features/admin/product/admin-products/admin-products.component')
       .then(m => m.AdminProductsComponent)
+},
+{
+  path: 'cart',
+  loadComponent: () =>
+    import('./features/cart/cart.component').then(m => m.CartComponent)
+},
+{
+  path: 'checkout',
+  canActivate: [authGuard, cartNotEmptyGuard],
+  loadComponent: () =>
+    import('./features/checkout/checkout.component').then(m => m.CheckoutComponent)
+},
+{
+  path: 'orders',
+  canActivate: [authGuard],
+  loadComponent: () =>
+    import('./features/orders/order-list/order-list.component').then(m => m.OrderListComponent)
+},
+{
+  path: 'orders/:id',
+  canActivate: [authGuard],
+  loadComponent: () =>
+    import('./features/orders/order-detail/order-detail.component').then(m => m.OrderDetailComponent)
+},
+{
+  path: 'admin/orders',
+  canActivate: [authGuard, adminGuard],
+  loadComponent: () =>
+    import('./features/admin/order/admin-orders/admin-orders.component').then(m => m.AdminOrdersComponent)
+},
+{
+  path: 'admin/orders/:id',
+  canActivate: [authGuard, adminGuard],
+  loadComponent: () =>
+    import('./features/admin/order/admin-order-detail/admin-order-detail.component').then(m => m.AdminOrderDetailComponent)
 },
   { path: '**', redirectTo: 'products' }
 ];

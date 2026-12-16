@@ -9,8 +9,19 @@
   <a mat-button routerLink="/products" routerLinkActive="active">Products</a>
 
   @if (auth.isAdmin()) {
-    <a mat-button routerLink="/admin/products" routerLinkActive="active">Admin</a>
+    <button mat-button [matMenuTriggerFor]="adminMenu">Admin</button>
+    <mat-menu #adminMenu="matMenu">
+      <a mat-menu-item routerLink="/admin/products">Products</a>
+      <a mat-menu-item routerLink="/admin/orders">Orders</a>
+    </mat-menu>
   }
+  <a mat-icon-button routerLink="/cart"
+   [attr.aria-label]="'Shopping cart, ' + cart.itemCount() + ' items'"
+   [matBadge]="cart.itemCount()"
+   [matBadgeHidden]="cart.itemCount() === 0"
+   matBadgeSize="small">
+  <mat-icon>shopping_cart</mat-icon>
+</a>
   @if (auth.isLoggedIn()) {
     <button mat-button [matMenuTriggerFor]="userMenu">
       <mat-icon>account_circle</mat-icon>
@@ -20,6 +31,10 @@
       <a mat-menu-item routerLink="/account">
         <mat-icon>person</mat-icon>
         <span>My account</span>
+      </a>
+      <a mat-menu-item routerLink="/orders">
+        <mat-icon>receipt_long</mat-icon>
+        <span>My orders</span>
       </a>
       <button mat-menu-item (click)="auth.logout()">
         <mat-icon>logout</mat-icon>

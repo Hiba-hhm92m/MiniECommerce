@@ -9,5 +9,9 @@
   <p class="category">{{ p.categoryName }}</p>
   <p>{{ p.description }}</p>
   <p class="price">{{ p.price | currency }}</p>
+  <button mat-flat-button (click)="addToCart(p)" [disabled]="p.stockQuantity === 0">
+    <mat-icon>add_shopping_cart</mat-icon>
+    Add to cart
+  </button>
   <p>{{ p.stockQuantity > 0 ? p.stockQuantity + ' in stock' : 'Out of stock' }}</p>
 }

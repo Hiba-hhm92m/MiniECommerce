@@ -5,6 +5,10 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Product } from '../../../core/models/product.model';
 import { ProductService } from '../../../core/services/product.service';
 
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { CartService, cartResultMessage } from '../../../core/services/cart.service';
+
 @Component({
   imports: [CurrencyPipe],
   selector: 'app-product-detail',
@@ -14,6 +18,8 @@ import { ProductService } from '../../../core/services/product.service';
 export class ProductDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly productService = inject(ProductService);
+  private readonly cart = inject(CartService);
+  private readonly snackBar = inject(MatSnackBar);
 
   readonly product = signal<Product | null>(null);
   readonly loading = signal(true);
@@ -32,5 +38,10 @@ export class ProductDetailComponent implements OnInit {
         this.loading.set(false);
       }
     });
+  }
+
+  addToCart(product: Product): void {
+    const result = this.cart.add(product);
+    this.snackBar.open(cartResultMessage(result, product.name), 'OK', { duration: 2500 });
   }
 }

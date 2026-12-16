@@ -1,0 +1,14 @@
+app-order-summary {
+  display: block;
+  margin-bottom: 24px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.final {
+  color: var(--mat-sys-on-surface-variant);
+}

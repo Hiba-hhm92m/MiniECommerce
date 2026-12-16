@@ -1,0 +1,19 @@
+<a routerLink="/orders">← Back to my orders</a>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (notFound()) {
+  <p>Order not found.</p>
+} @else if (order(); as o) {
+  <h1 class="page-title">Order #{{ o.id }}</h1>
+
+  @if (justPlaced) {
+    <p class="success">Thank you! Your order has been placed.</p>
+  }
+
+  <app-order-summary [order]="o" />
+
+  @if (o.status === 'Pending') {
+    <button mat-stroked-button (click)="cancel(o)">Cancel order</button>
+  }
+}

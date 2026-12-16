@@ -51,3 +51,31 @@ body {
   font: var(--mat-sys-body-medium);
   margin: 0 0 12px;
 }
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-medium);
+
+  table { width: 100%; }
+}
+
+.num { text-align: right; }
+
+.no-data {
+  padding: 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.dimmed {
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}

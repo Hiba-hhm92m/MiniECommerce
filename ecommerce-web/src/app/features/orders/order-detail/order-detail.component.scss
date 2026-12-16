@@ -1,0 +1,11 @@
+.success {
+  padding: 12px 16px;
+  border-radius: var(--mat-sys-corner-medium);
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+app-order-summary {
+  display: block;
+  margin-bottom: 24px;
+}

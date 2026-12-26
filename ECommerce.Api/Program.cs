@@ -99,7 +99,7 @@ var webRoot = builder.Environment.WebRootPath
 
 builder.Services.Configure<ImageStorageOptions>(o => o.RootPath = Path.Combine(webRoot, "uploads"));
 builder.Services.AddSingleton<IImageStorage, LocalImageStorage>();
-
+builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddCors(options =>
 {
@@ -143,3 +143,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }

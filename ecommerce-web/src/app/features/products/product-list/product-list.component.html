@@ -1,11 +1,14 @@
-<h1 class="page-title">Products</h1>
+<div class="page-head">
+  <span class="eyebrow">The collection</span>
+  <h1 class="page-title">Shop</h1>
+</div>
 
 <div class="toolbar">
-  <app-product-filters (filtersChange)="onFilters($event)" />
+  <app-product-filters [value]="filters()" (filtersChange)="onFilters($event)" />
 
   <mat-form-field appearance="outline" class="sort" subscriptSizing="dynamic">
     <mat-label>Sort by</mat-label>
-    <mat-select [value]="sortKey()" (selectionChange)="onSortChange($event.value)">
+    <mat-select [value]="sortKey()" (selectionChange)="onSort($event.value)">
       @for (o of sortOptions; track o.key) {
         <mat-option [value]="o.key">{{ o.label }}</mat-option>
       }
@@ -20,31 +23,16 @@
 @if (error()) {
   <p class="form-error">{{ error() }}</p>
 } @else if (!loading() && products().length === 0) {
-  <p>No products match your search.</p>
+  <div class="empty">
+    <p>No products match your filters.</p>
+    <a mat-stroked-button routerLink="/products">Clear filters</a>
+  </div>
 } @else {
-  <div class="grid" [class.dimmed]="loading()">
+  <p class="count">{{ totalCount() }} item(s)</p>
+
+  <div class="product-grid" [class.dimmed]="loading()">
     @for (product of products(); track product.id) {
-      <mat-card appearance="outlined" class="product-card">
-        <mat-card-header>
-          <mat-card-title>{{ product.name }}</mat-card-title>
-          <mat-card-subtitle>{{ product.categoryName }}</mat-card-subtitle>
-        </mat-card-header>
-
-        <mat-card-content>
-          <p class="price">{{ product.price | currency }}</p>
-          @if (product.stockQuantity === 0) {
-            <span class="badge">Out of stock</span>
-          }
-        </mat-card-content>
-
-        <mat-card-actions>
-          <a mat-button [routerLink]="['/products', product.id]">View details</a>
-          <button mat-flat-button (click)="addToCart(product)" [disabled]="product.stockQuantity === 0">
-            <mat-icon>add_shopping_cart</mat-icon>
-            Add
-          </button>
-        </mat-card-actions>
-      </mat-card>
+      <app-product-card [product]="product" />
     }
   </div>
 }
@@ -53,6 +41,6 @@
   [length]="totalCount()"
   [pageSize]="query().pageSize"
   [pageIndex]="query().page - 1"
-  [pageSizeOptions]="[6, 12, 24, 48]"
+  [pageSizeOptions]="pageSizes"
   (page)="onPage($event)"
   showFirstLastButtons />

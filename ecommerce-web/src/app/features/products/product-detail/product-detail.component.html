@@ -1,17 +1,36 @@
-<a routerLink="/products">← Back to products</a>
+<a class="back" routerLink="/products">
+  <mat-icon>arrow_back</mat-icon>
+  Back to shop
+</a>
 
 @if (loading()) {
-  <p>Loading...</p>
+  <mat-progress-bar mode="indeterminate" />
 } @else if (notFound()) {
   <p>Product not found.</p>
 } @else if (product(); as p) {
-  <h1>{{ p.name }}</h1>
-  <p class="category">{{ p.categoryName }}</p>
-  <p>{{ p.description }}</p>
-  <p class="price">{{ p.price | currency }}</p>
-  <button mat-flat-button (click)="addToCart(p)" [disabled]="p.stockQuantity === 0">
-    <mat-icon>add_shopping_cart</mat-icon>
-    Add to cart
-  </button>
-  <p>{{ p.stockQuantity > 0 ? p.stockQuantity + ' in stock' : 'Out of stock' }}</p>
+  <div class="detail">
+    <app-product-image class="image" [url]="p.imageUrl" [alt]="p.name" />
+
+    <div class="info">
+      <span class="eyebrow">{{ p.categoryName }}</span>
+      <h1 class="title">{{ p.name }}</h1>
+      <p class="price">{{ p.price | currency }}</p>
+      <p class="description">{{ p.description }}</p>
+
+      <p class="stock" [class.low]="p.stockQuantity <= 5">{{ stockText(p) }}</p>
+
+      <div class="actions">
+        <button mat-flat-button (click)="addToCart(p)" [disabled]="p.stockQuantity === 0">
+          <mat-icon>add_shopping_cart</mat-icon>
+          Add to cart
+        </button>
+        <a mat-stroked-button routerLink="/cart">View cart</a>
+      </div>
+
+      <ul class="perks">
+        <li><mat-icon>local_shipping</mat-icon> Free shipping</li>
+        <li><mat-icon>autorenew</mat-icon> 30-day returns</li>
+      </ul>
+    </div>
+  </div>
 }

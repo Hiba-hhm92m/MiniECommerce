@@ -1,4 +1,4 @@
-import { Component, inject, output } from '@angular/core';
+import { Component, effect, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -21,9 +21,13 @@ export interface ProductFilters {
   templateUrl: './product-filters.component.html',
   styleUrl: './product-filters.component.scss'
 })
+
 export class ProductFiltersComponent {
   private readonly categoryService = inject(CategoryService);
 
+  // the parent owns the filter state and passes it down...
+  readonly value = input.required<ProductFilters>();
+  // ...and is told when the user changes something
   readonly filtersChange = output<ProductFilters>();
 
   readonly categories = toSignal(
@@ -35,26 +39,37 @@ export class ProductFiltersComponent {
   readonly categoryControl = new FormControl<number | null>(null);
 
   constructor() {
-    // typing: wait for a 300 ms pause, ignore repeats
+    // parent -> controls (URL changes, links, back button). No events are emitted, so no loops.
+    effect(() => {
+      const v = this.value();
+
+      if (v.search !== this.searchControl.value.trim())
+        this.searchControl.setValue(v.search, { emitEvent: false });
+
+      if (v.categoryId !== this.categoryControl.value)
+        this.categoryControl.setValue(v.categoryId, { emitEvent: false });
+    });
+
+    // controls -> parent
     this.searchControl.valueChanges
-      .pipe(
-        map(value => value.trim()),
-        debounceTime(300),
-        distinctUntilChanged(),
-        takeUntilDestroyed()
-      )
+      .pipe(map(value => value.trim()), debounceTime(300), takeUntilDestroyed())
       .subscribe(() => this.emit());
 
-    // choosing a category: emit immediately
     this.categoryControl.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.emit());
   }
 
   private emit(): void {
-    this.filtersChange.emit({
+    const next: ProductFilters = {
       search: this.searchControl.value.trim(),
       categoryId: this.categoryControl.value
-    });
+    };
+
+    // compare with the parent's state, not with our own history
+    const current = this.value();
+    if (next.search === current.search && next.categoryId === current.categoryId) return;
+
+    this.filtersChange.emit(next);
   }
 }

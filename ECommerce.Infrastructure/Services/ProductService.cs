@@ -9,15 +9,20 @@ namespace ECommerce.Infrastructure.Services;
 public class ProductService : IProductService
 {
     private readonly AppDbContext _db;
+    private readonly IImageStorage _images;
 
-    public ProductService(AppDbContext db) => _db = db;
+    public ProductService(AppDbContext db, IImageStorage images)
+    {
+        _db = db;
+        _images = images;
+    }
 
     public async Task<IReadOnlyList<ProductDto>> GetAllAsync() =>
         await _db.Products
             .AsNoTracking()
             .OrderBy(p => p.Name)
             .Select(p => new ProductDto(p.Id, p.Name, p.Description, p.Price,
-                p.StockQuantity, p.ImageUrl, p.CategoryId, p.Category.Name))
+                p.StockQuantity, p.ImageUrl, p.CategoryId, p.Category.Name, p.IsFeatured, p.CreatedAt))
             .ToListAsync();
 
     public async Task<PagedResult<ProductDto>> GetPagedAsync(ProductQueryParams q)
@@ -37,6 +42,8 @@ public class ProductService : IProductService
         if (q.CategoryId is not null)
             query = query.Where(p => p.CategoryId == q.CategoryId);
 
+        if (q.Featured is true)
+            query = query.Where(p => p.IsFeatured);
         // count AFTER filtering, BEFORE paging
         var totalCount = await query.CountAsync();
 
@@ -49,6 +56,7 @@ public class ProductService : IProductService
             ("stock", true) => query.OrderByDescending(p => p.StockQuantity),
             ("category", false) => query.OrderBy(p => p.Category.Name),
             ("category", true) => query.OrderByDescending(p => p.Category.Name),
+            ("newest", _) => query.OrderByDescending(p => p.CreatedAt),
             (_, true) => query.OrderByDescending(p => p.Name),
             _ => query.OrderBy(p => p.Name)
         };
@@ -58,7 +66,7 @@ public class ProductService : IProductService
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(p => new ProductDto(p.Id, p.Name, p.Description, p.Price,
-                p.StockQuantity, p.ImageUrl, p.CategoryId, p.Category.Name))
+                p.StockQuantity, p.ImageUrl, p.CategoryId, p.Category.Name, p.IsFeatured, p.CreatedAt))
             .ToListAsync();
 
         return new PagedResult<ProductDto>(items, page, pageSize, totalCount);
@@ -68,7 +76,7 @@ public class ProductService : IProductService
             .AsNoTracking()
             .Where(p => p.Id == id)
             .Select(p => new ProductDto(p.Id, p.Name, p.Description, p.Price,
-                p.StockQuantity, p.ImageUrl, p.CategoryId, p.Category.Name))
+                p.StockQuantity, p.ImageUrl, p.CategoryId, p.Category.Name, p.IsFeatured, p.CreatedAt))
             .FirstOrDefaultAsync();
 
     public Task<bool> CategoryExistsAsync(int categoryId) =>
@@ -82,7 +90,8 @@ public class ProductService : IProductService
             Description = dto.Description,
             Price = dto.Price,
             StockQuantity = dto.StockQuantity,
-            ImageUrl = dto.ImageUrl,
+            ImageUrl = Normalize(dto.ImageUrl),
+            IsFeatured = dto.IsFeatured,
             CategoryId = dto.CategoryId
         };
 
@@ -97,14 +106,21 @@ public class ProductService : IProductService
         var product = await _db.Products.FindAsync(id);
         if (product is null) return null;
 
+        var oldImage = product.ImageUrl;
+
         product.Name = dto.Name;
         product.Description = dto.Description;
         product.Price = dto.Price;
         product.StockQuantity = dto.StockQuantity;
-        product.ImageUrl = dto.ImageUrl;
+        product.ImageUrl = Normalize(dto.ImageUrl);
+        product.IsFeatured = dto.IsFeatured;
         product.CategoryId = dto.CategoryId;
 
         await _db.SaveChangesAsync();
+
+        if (oldImage != product.ImageUrl)
+            await _images.DeleteAsync(oldImage);
+
         return await GetByIdAsync(id);
     }
 
@@ -115,6 +131,8 @@ public class ProductService : IProductService
 
         _db.Products.Remove(product);
         await _db.SaveChangesAsync();
+        await _images.DeleteAsync(product.ImageUrl);
         return true;
     }
+    private static string? Normalize(string? url) => string.IsNullOrWhiteSpace(url) ? null : url;
 }

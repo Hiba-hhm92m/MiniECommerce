@@ -3,7 +3,12 @@ import { authGuard , adminGuard } from './core/guards/auth.guard';
 import { cartNotEmptyGuard } from './core/guards/cart.guard';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'products', pathMatch: 'full' },
+  {
+  path: '',
+  pathMatch: 'full',
+  loadComponent: () =>
+    import('./features/home/home.component').then(m => m.HomeComponent)
+},
   {
     path: 'products',
     loadComponent: () =>
@@ -73,6 +78,13 @@ export const routes: Routes = [
   canActivate: [authGuard, adminGuard],
   loadComponent: () =>
     import('./features/admin/order/admin-order-detail/admin-order-detail.component').then(m => m.AdminOrderDetailComponent)
+},
+{ path: 'admin', pathMatch: 'full', redirectTo: 'admin/dashboard' },
+{
+  path: 'admin/dashboard',
+  canActivate: [authGuard, adminGuard],
+  loadComponent: () =>
+    import('./features/admin/dashboard/dashboard/dashboard.component').then(m => m.DashboardComponent)
 },
   { path: '**', redirectTo: 'products' }
 ];

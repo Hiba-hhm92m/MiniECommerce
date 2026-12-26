@@ -42,8 +42,31 @@
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Image URL (optional)</mat-label>
-      <input matInput formControlName="imageUrl" />
+      <div class="image-field">
+  <app-product-image class="preview" [url]="imageUrl()" [alt]="product?.name ?? 'Product image'" />
+
+  <div class="image-actions">
+    <input #fileInput type="file" hidden accept="image/jpeg,image/png,image/webp"
+           (change)="onFileSelected($event)" />
+
+    <button mat-stroked-button type="button" (click)="fileInput.click()" [disabled]="uploading()">
+      <mat-icon>upload</mat-icon>
+      {{ imageUrl() ? 'Replace image' : 'Upload image' }}
+    </button>
+
+    @if (imageUrl()) {
+      <button mat-button type="button" (click)="removeImage()">Remove</button>
+    }
+
+    @if (uploading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <small>JPG, PNG or WebP, up to 5 MB. Portrait photos (4:5) look best.</small>
+  </div>
+</div>
+
+<mat-slide-toggle formControlName="isFeatured">Featured on the home page</mat-slide-toggle>
     </mat-form-field>
 
     @for (e of errors(); track e) {
@@ -54,7 +77,7 @@
 
 <mat-dialog-actions align="end">
   <button mat-button type="button" mat-dialog-close>Cancel</button>
-  <button mat-flat-button type="submit" form="productForm" [disabled]="submitting()">
+  <button mat-flat-button type="submit" form="productForm" [disabled]="submitting() || uploading()">
     {{ submitting() ? 'Saving...' : 'Save' }}
   </button>
 </mat-dialog-actions>

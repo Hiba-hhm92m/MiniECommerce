@@ -2,7 +2,6 @@
 @use './styles/theme-colors' as theme;
 
 html {
-  // lets the browser (and Material) pick light or dark colors
   color-scheme: light dark;
 
   @include mat.theme((
@@ -11,22 +10,57 @@ html {
       tertiary: theme.$tertiary-palette,
       theme-type: color-scheme
     ),
-    typography: Roboto,
+    typography: (
+      plain-family: Inter,
+      brand-family: 'Playfair Display',
+      bold-weight: 600,
+      medium-weight: 500,
+      regular-weight: 400
+    ),
     density: 0
   ));
 }
 
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-large);
 }
 
 .container {
-  max-width: 1100px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 24px 16px 64px;
+}
+
+.eyebrow {
+  font: var(--mat-sys-label-medium);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mat-sys-primary);
+}
+
+.section { margin: 72px 0; }
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.section-title {
+  margin: 4px 0 0;
+  font: var(--mat-sys-headline-large);
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 32px 20px;
 }
 
 .page-title {

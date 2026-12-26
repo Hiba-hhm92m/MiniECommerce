@@ -1,60 +1,90 @@
-<mat-toolbar class="topbar">
-  <a routerLink="/products" class="brand">
-    <mat-icon>storefront</mat-icon>
-    <span>Mini Shop</span>
-  </a>
-
-  <span class="spacer"></span>
-
-  <a mat-button routerLink="/products" routerLinkActive="active">Products</a>
-
-  @if (auth.isAdmin()) {
-    <button mat-button [matMenuTriggerFor]="adminMenu">Admin</button>
-    <mat-menu #adminMenu="matMenu">
-      <a mat-menu-item routerLink="/admin/products">Products</a>
-      <a mat-menu-item routerLink="/admin/orders">Orders</a>
-    </mat-menu>
-  }
-  <a mat-icon-button routerLink="/cart"
-   [attr.aria-label]="'Shopping cart, ' + cart.itemCount() + ' items'"
-   [matBadge]="cart.itemCount()"
-   [matBadgeHidden]="cart.itemCount() === 0"
-   matBadgeSize="small">
-  <mat-icon>shopping_cart</mat-icon>
-</a>
-  @if (auth.isLoggedIn()) {
-    <button mat-button [matMenuTriggerFor]="userMenu">
-      <mat-icon>account_circle</mat-icon>
-      {{ auth.fullName() }}
+<header class="site-header">
+  <div class="bar">
+    <button mat-icon-button class="mobile-only" [matMenuTriggerFor]="navMenu" aria-label="Open menu">
+      <mat-icon>menu</mat-icon>
     </button>
-    <mat-menu #userMenu="matMenu">
-      <a mat-menu-item routerLink="/account">
-        <mat-icon>person</mat-icon>
-        <span>My account</span>
-      </a>
-      <a mat-menu-item routerLink="/orders">
-        <mat-icon>receipt_long</mat-icon>
-        <span>My orders</span>
-      </a>
-      <button mat-menu-item (click)="auth.logout()">
-        <mat-icon>logout</mat-icon>
-        <span>Logout</span>
-      </button>
+    <mat-menu #navMenu="matMenu">
+      <a mat-menu-item routerLink="/products" [queryParams]="{ sort: 'newest' }">New in</a>
+      @for (c of categories(); track c.id) {
+        <a mat-menu-item routerLink="/products" [queryParams]="{ category: c.id }">{{ c.name }}</a>
+      }
     </mat-menu>
-  } @else {
-    <a mat-button routerLink="/login">Login</a>
-    <a mat-flat-button routerLink="/register">Register</a>
-  }
 
-  <button
-    mat-icon-button
-    type="button"
-    (click)="theme.toggle()"
-    [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
-    <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
-  </button>
-</mat-toolbar>
+    <a routerLink="/" class="brand">{{ shopName }}</a>
+
+    <nav class="main-nav" aria-label="Main">
+      <a routerLink="/products" [queryParams]="{ sort: 'newest' }">New in</a>
+      @for (c of categories(); track c.id) {
+        <a routerLink="/products" [queryParams]="{ category: c.id }">{{ c.name }}</a>
+      }
+    </nav>
+
+    <span class="spacer"></span>
+
+    @if (auth.isAdmin()) {
+      <button mat-button [matMenuTriggerFor]="adminMenu">Admin</button>
+      <mat-menu #adminMenu="matMenu">
+        <a mat-menu-item routerLink="/admin/dashboard">Dashboard</a>
+        <a mat-menu-item routerLink="/admin/products">Products</a>
+        <a mat-menu-item routerLink="/admin/orders">Orders</a>
+      </mat-menu>
+    }
+
+    <a mat-icon-button routerLink="/cart"
+       [attr.aria-label]="'Shopping cart, ' + cart.itemCount() + ' items'"
+       [matBadge]="cart.itemCount()"
+       [matBadgeHidden]="cart.itemCount() === 0"
+       matBadgeSize="small">
+      <mat-icon>shopping_bag</mat-icon>
+    </a>
+
+    @if (auth.isLoggedIn()) {
+      <button mat-icon-button [matMenuTriggerFor]="userMenu" [attr.aria-label]="'Account menu for ' + auth.fullName()">
+        <mat-icon>person</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <a mat-menu-item routerLink="/account">
+          <mat-icon>account_circle</mat-icon>
+          <span>{{ auth.fullName() }}</span>
+        </a>
+        <a mat-menu-item routerLink="/orders">
+          <mat-icon>receipt_long</mat-icon>
+          <span>My orders</span>
+        </a>
+        <button mat-menu-item (click)="auth.logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Logout</span>
+        </button>
+      </mat-menu>
+    } @else {
+      <a mat-button routerLink="/login">Login</a>
+      <a mat-flat-button routerLink="/register">Register</a>
+    }
+
+    <button mat-icon-button type="button" (click)="theme.toggle()"
+            [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
+      <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+  </div>
+</header>
 
 <main class="container">
   <router-outlet />
 </main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <span class="brand">{{ shopName }}</span>
+      <p class="muted">Modern essentials, thoughtfully made.</p>
+    </div>
+
+    <nav aria-label="Footer">
+      <a routerLink="/products">Shop all</a>
+      <a routerLink="/products" [queryParams]="{ sort: 'newest' }">New in</a>
+      <a routerLink="/orders">My orders</a>
+    </nav>
+
+    <p class="muted demo-note">Demo store built for a portfolio. No real orders or payments are processed.</p>
+  </div>
+</footer>

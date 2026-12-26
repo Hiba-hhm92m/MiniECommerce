@@ -16,7 +16,10 @@ public class SaveProductDto
     [Range(0, int.MaxValue)]
     public int StockQuantity { get; set; }
 
+    [RegularExpression(@"^/uploads/products/[0-9a-f]{32}\.webp$", ErrorMessage = "Invalid image reference.")]
     public string? ImageUrl { get; set; }
+
+    public bool IsFeatured { get; set; }
 
     [Range(1, int.MaxValue)]
     public int CategoryId { get; set; }

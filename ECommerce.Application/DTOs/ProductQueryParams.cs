@@ -8,4 +8,5 @@ public class ProductQueryParams
     public int? CategoryId { get; set; }
     public string? SortBy { get; set; }
     public bool Descending { get; set; }
+    public bool? Featured { get; set; }
 }

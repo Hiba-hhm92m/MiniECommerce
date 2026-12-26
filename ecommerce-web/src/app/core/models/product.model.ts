@@ -7,6 +7,8 @@ export interface Product {
   imageUrl: string | null;
   categoryId: number;
   categoryName: string;
+  isFeatured: boolean;
+  createdAt: string;
 }
 
 export interface SaveProductRequest {
@@ -16,6 +18,7 @@ export interface SaveProductRequest {
   stockQuantity: number;
   imageUrl: string | null;
   categoryId: number;
+  isFeatured: boolean;
 }
 
 export interface PagedResult<T> {
@@ -33,4 +36,5 @@ export interface ProductQuery {
   categoryId: number | null;
   sortBy: string;
   descending: boolean;
+  featured?: boolean;
 }

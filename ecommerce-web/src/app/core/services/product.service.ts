@@ -23,6 +23,7 @@ export class ProductService {
 
     if (q.search) params = params.set('search', q.search);
     if (q.categoryId !== null) params = params.set('categoryId', q.categoryId);
+    if (q.featured) params = params.set('featured', true);
 
     return this.http.get<PagedResult<Product>>(this.baseUrl, { params });
   }

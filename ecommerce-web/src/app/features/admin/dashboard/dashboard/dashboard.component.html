@@ -1,0 +1,186 @@
+<div class="header-row">
+  <h1 class="page-title">Dashboard</h1>
+
+  <div class="controls">
+    <mat-button-toggle-group
+      [value]="request().days"
+      (change)="setDays($event.value)"
+      aria-label="Time period">
+      @for (d of periods; track d) {
+        <mat-button-toggle [value]="d">{{ d }} days</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    <button mat-icon-button (click)="refresh()" aria-label="Refresh dashboard">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </div>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (error()) {
+  <p class="form-error">
+    Could not load the dashboard.
+    <button mat-button (click)="refresh()">Retry</button>
+  </p>
+}
+
+@if (data(); as d) {
+  <div [class.dimmed]="loading()">
+    <section class="kpis">
+      <app-kpi-card label="Revenue" icon="payments" format="currency"
+        [value]="d.revenue.value" [previous]="d.revenue.previousValue" />
+      <app-kpi-card label="Orders" icon="receipt_long"
+        [value]="d.orders.value" [previous]="d.orders.previousValue" />
+      <app-kpi-card label="Average order" icon="shopping_basket" format="currency"
+        [value]="d.averageOrderValue.value" [previous]="d.averageOrderValue.previousValue" />
+      <app-kpi-card label="Active customers" icon="group"
+        [value]="d.activeCustomers.value" [previous]="d.activeCustomers.previousValue" />
+    </section>
+
+    <section class="attention">
+      <a routerLink="/admin/orders">
+        <mat-icon>pending_actions</mat-icon>
+        <span><strong>{{ d.pendingOrders }}</strong> pending order(s) waiting</span>
+      </a>
+      <a routerLink="/admin/products">
+        <mat-icon>inventory</mat-icon>
+        <span><strong>{{ d.lowStockCount }}</strong> product(s) with {{ d.lowStockThreshold }} or fewer in stock</span>
+      </a>
+    </section>
+
+    <section class="grid">
+      <mat-card appearance="outlined" class="span-2">
+        <mat-card-header>
+          <mat-card-title>Revenue</mat-card-title>
+          <mat-card-subtitle>Last {{ d.days }} days · paid, shipped and delivered orders</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-box">
+            @if (revenueChart(); as cfg) {
+              <app-chart [config]="cfg" label="Line chart of daily revenue" />
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Orders by status</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (hasOrders()) {
+            <div class="chart-box">
+              @if (statusChart(); as cfg) {
+                <app-chart [config]="cfg" label="Doughnut chart of orders by status" />
+              }
+            </div>
+          } @else {
+            <p class="muted">No orders in this period.</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="span-2">
+        <mat-card-header>
+          <mat-card-title>Top products</mat-card-title>
+          <mat-card-subtitle>By revenue</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @if (d.topProducts.length > 0) {
+            <table class="simple">
+              <thead>
+                <tr><th>Product</th><th class="num">Units</th><th class="num">Revenue</th></tr>
+              </thead>
+              <tbody>
+                @for (p of d.topProducts; track p.productId) {
+                  <tr>
+                    <td>{{ p.name }}</td>
+                    <td class="num">{{ p.unitsSold }}</td>
+                    <td class="num">{{ p.revenue | currency }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted">No sales in this period.</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Revenue by category</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (d.revenueByCategory.length > 0) {
+            <div class="chart-box">
+              @if (categoryChart(); as cfg) {
+                <app-chart [config]="cfg" label="Bar chart of revenue by category" />
+              }
+            </div>
+          } @else {
+            <p class="muted">No sales in this period.</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="span-2">
+        <mat-card-header>
+          <mat-card-title>Recent orders</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (d.recentOrders.length > 0) {
+            <table class="simple">
+              <thead>
+                <tr>
+                  <th>Order</th><th>Customer</th><th>Status</th>
+                  <th class="num">Total</th><th>Placed</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (o of d.recentOrders; track o.id) {
+                  <tr>
+                    <td><a [routerLink]="['/admin/orders', o.id]">#{{ o.id }}</a></td>
+                    <td>{{ o.customerEmail }}</td>
+                    <td><app-order-status [status]="o.status" /></td>
+                    <td class="num">{{ o.totalAmount | currency }}</td>
+                    <td>{{ o.createdAt | date: 'short' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted">No orders yet.</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Low stock</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (d.lowStock.length > 0) {
+            <table class="simple">
+              <tbody>
+                @for (p of d.lowStock; track p.id) {
+                  <tr>
+                    <td>{{ p.name }}</td>
+                    <td class="num" [class.out]="p.stockQuantity === 0">{{ p.stockQuantity }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <a mat-button routerLink="/admin/products">Manage products</a>
+          } @else {
+            <p class="muted">Everything is well stocked.</p>
+          }
+        </mat-card-content>
+      </mat-card>
+    </section>
+  </div>
+}

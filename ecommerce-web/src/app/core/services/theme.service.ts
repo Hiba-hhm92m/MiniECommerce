@@ -19,6 +19,7 @@ export class ThemeService {
 
   toggle(): void {
     this._mode.update(mode => (mode === 'dark' ? 'light' : 'dark'));
+    document.documentElement.style.colorScheme = this._mode();
     try {
       localStorage.setItem(STORAGE_KEY, this._mode());
     } catch {
@@ -33,6 +34,6 @@ export class ThemeService {
     } catch {
       // ignore and fall back to the system preference
     }
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return 'dark';;
   }
 }

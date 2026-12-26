@@ -43,17 +43,22 @@ namespace ECommerce.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
-                            Name = "Jeans"
+                            Name = "Women"
                         },
                         new
                         {
                             Id = 2,
-                            Name = "Sweaters"
+                            Name = "Men"
                         },
                         new
                         {
                             Id = 3,
-                            Name = "sets"
+                            Name = "Accessories"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Footwear"
                         });
                 });
 
@@ -108,6 +113,8 @@ namespace ECommerce.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedAt");
+
                     b.HasIndex("UserId", "CreatedAt");
 
                     b.ToTable("Orders");
@@ -159,12 +166,21 @@ namespace ECommerce.Infrastructure.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ImageUrl")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -181,6 +197,8 @@ namespace ECommerce.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("CreatedAt");
 
                     b.ToTable("Products");
                 });

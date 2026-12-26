@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { CurrencyPipe } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
@@ -18,12 +18,14 @@ import {
 } from '../../../../shared/components/product-filters/product-filters.component';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { ProductFormDialogComponent } from '../product-form-dialog/product-form-dialog.component';
+import { ProductImageComponent } from '../../../../shared/components/product-image/product-image.component';
 
 @Component({
   selector: 'app-admin-products',
   imports: [
     CurrencyPipe, MatTableModule, MatSortModule, MatPaginatorModule, MatButtonModule,
-    MatIconModule, MatProgressBarModule, ProductFiltersComponent
+    MatIconModule, MatProgressBarModule, ProductFiltersComponent,
+    ProductImageComponent
   ],
   templateUrl: './admin-products.component.html',
   styleUrl: './admin-products.component.scss'
@@ -33,7 +35,7 @@ export class AdminProductsComponent {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 
-  readonly displayedColumns = ['name', 'category', 'price', 'stock', 'actions'];
+  readonly displayedColumns = ['image','name', 'category', 'price', 'stock', 'actions'];
 
   // the single source of truth for what the table shows
   readonly query = signal<ProductQuery>({
@@ -48,6 +50,10 @@ export class AdminProductsComponent {
   readonly products = signal<Product[]>([]);
   readonly totalCount = signal(0);
   readonly loading = signal(true);
+  readonly filters = computed(() => ({
+    search: this.query().search,
+    categoryId: this.query().categoryId
+  }));
 
   constructor() {
     toObservable(this.query)

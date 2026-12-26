@@ -4,13 +4,15 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { Category } from '../models/category.model';
+import { shareReplay } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class CategoryService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/categories`;
+  private readonly categories$ = this.http.get<Category[]>(this.baseUrl).pipe(shareReplay(1));
 
   getAll(): Observable<Category[]> {
-    return this.http.get<Category[]>(this.baseUrl);
+    return this.categories$;
   }
 }

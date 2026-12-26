@@ -1,25 +1,80 @@
-.topbar {
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main { flex: 1; }
+
+.site-header {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 20;
+  background: color-mix(in srgb, var(--mat-sys-surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
   gap: 4px;
-  --mat-toolbar-container-background-color: var(--mat-sys-surface-container);
-  --mat-toolbar-container-text-color: var(--mat-sys-on-surface);
+  max-width: 1280px;
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 16px;
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: inherit;
+  margin-right: 24px;
+  font: var(--mat-sys-headline-small);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface);
   text-decoration: none;
-  font: var(--mat-sys-title-large);
 }
 
-.spacer {
-  flex: 1 1 auto;
+.main-nav {
+  display: flex;
+  gap: 4px;
+
+  a {
+    padding: 8px 12px;
+    font: var(--mat-sys-label-large);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mat-sys-on-surface-variant);
+    text-decoration: none;
+
+    &:hover { color: var(--mat-sys-primary); }
+  }
 }
 
-.active {
-  background: var(--mat-sys-secondary-container);
+.spacer { flex: 1 1 auto; }
+.mobile-only { display: none; }
+
+@media (max-width: 899px) {
+  .main-nav { display: none; }
+  .mobile-only { display: inline-flex; }
+  .brand { margin-right: 0; }
 }
+
+.site-footer {
+  margin-top: 48px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-lowest);
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px 16px;
+
+  nav { display: flex; flex-direction: column; gap: 8px; }
+  nav a { color: var(--mat-sys-on-surface-variant); text-decoration: none; &:hover { color: var(--mat-sys-primary); } }
+}
+
+.muted { margin: 8px 0 0; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }

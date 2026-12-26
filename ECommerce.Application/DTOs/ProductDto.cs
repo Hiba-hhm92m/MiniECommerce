@@ -8,4 +8,6 @@ public record ProductDto(
     int StockQuantity,
     string? ImageUrl,
     int CategoryId,
-    string CategoryName);
+    string CategoryName, 
+    bool IsFeatured, 
+    DateTime CreatedAt);

@@ -4,6 +4,7 @@ using ECommerce.Application.Interfaces;
 using ECommerce.Infrastructure.Services;
 using ECommerce.Infrastructure.Auth;
 using ECommerce.Infrastructure.Identity;
+using ECommerce.Infrastructure.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
@@ -92,6 +93,13 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+var webRoot = builder.Environment.WebRootPath
+    ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
+
+builder.Services.Configure<ImageStorageOptions>(o => o.RootPath = Path.Combine(webRoot, "uploads"));
+builder.Services.AddSingleton<IImageStorage, LocalImageStorage>();
+
 
 builder.Services.AddCors(options =>
 {
@@ -114,7 +122,9 @@ using (var scope = app.Services.CreateScope())
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
-    await DevDataSeeder.SeedProductsAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await DevDataSeeder.SeedFashionCatalogAsync(db); 
+    await DevDataSeeder.SeedOrdersAsync(db);
 }
 
 // Configure the HTTP request pipeline.

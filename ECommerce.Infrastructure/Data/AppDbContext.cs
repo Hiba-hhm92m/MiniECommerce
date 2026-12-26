@@ -28,15 +28,19 @@ namespace ECommerce.Infrastructure.Data
             {
                 entity.Property(c => c.Name).IsRequired().HasMaxLength(100);
                 entity.HasData(
-    new Category { Id = 1, Name = "Jeans" },
-    new Category { Id = 2, Name = "Sweaters" },
-    new Category { Id = 3, Name = "sets" });
+    new Category { Id = 1, Name = "Women" },
+    new Category { Id = 2, Name = "Men" },
+    new Category { Id = 3, Name = "Accessories" },
+    new Category { Id = 4, Name = "Footwear" });
             });
 
             modelBuilder.Entity<Product>(entity =>
             {
                 entity.Property(p => p.Name).IsRequired().HasMaxLength(200);
                 entity.Property(p => p.Price).HasPrecision(18, 2);
+                entity.Property(p => p.ImageUrl).HasMaxLength(300);
+                entity.Property(p => p.CreatedAt).HasDefaultValueSql("GETUTCDATE()");
+                entity.HasIndex(p => p.CreatedAt);
             });
 
             modelBuilder.Entity<Order>(entity =>
@@ -56,6 +60,7 @@ namespace ECommerce.Infrastructure.Data
                       .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasIndex(o => new { o.UserId, o.CreatedAt });
+                entity.HasIndex(o => o.CreatedAt);
             });
 
             modelBuilder.Entity<OrderItem>(entity =>

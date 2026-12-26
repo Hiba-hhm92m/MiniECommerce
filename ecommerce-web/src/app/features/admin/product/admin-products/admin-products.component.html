@@ -7,7 +7,7 @@
 </div>
 
 <div class="toolbar">
-  <app-product-filters (filtersChange)="onFilters($event)" />
+  <app-product-filters [value]="filters()" (filtersChange)="onFilters($event)" />
 </div>
 
 @if (loading()) {
@@ -24,6 +24,13 @@
     matSortDisableClear
     (matSortChange)="onSort($event)"
     [class.dimmed]="loading()">
+
+    <ng-container matColumnDef="image">
+  <th mat-header-cell *matHeaderCellDef></th>
+  <td mat-cell *matCellDef="let p">
+    <app-product-image class="thumb" [url]="p.imageUrl" [alt]="p.name" ratio="1 / 1" />
+  </td>
+</ng-container>
 
     <ng-container matColumnDef="name">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>

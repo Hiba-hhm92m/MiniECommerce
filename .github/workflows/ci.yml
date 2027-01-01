@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# If you push again while a run is still going, cancel the old run
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# The workflow may only read the repository (least privilege)
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (build and test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Ci_Pass_hiba
+        ports:
+          - 1433:1433
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v6
+
+      - name: Install .NET 8
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore packages
+        run: dotnet restore ECommerce.sln
+
+      - name: Build
+        run: dotnet build ECommerce.sln --configuration Release --no-restore
+
+      - name: Wait until SQL Server accepts logins
+        env:
+          MSSQL_SA_PASSWORD: Ci_Pass_hiba
+        run: |
+          container=$(docker ps --quiet --filter "ancestor=mcr.microsoft.com/mssql/server:2022-latest" | head -n 1)
+          for attempt in $(seq 1 30); do
+            if docker exec "$container" /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -Q "SELECT 1" > /dev/null 2>&1; then
+              echo "SQL Server is ready"
+              exit 0
+            fi
+            echo "Waiting for SQL Server ($attempt/30)..."
+            sleep 3
+          done
+          echo "SQL Server did not become ready in time"
+          exit 1
+
+      - name: Run tests
+        env:
+          TEST_SQL_CONNECTION: "Server=localhost,1433;Database=master;User Id=sa;Password=Ci_Pass_hiba;TrustServerCertificate=True"
+        run: >
+          dotnet test ECommerce.sln --configuration Release --no-build
+          --logger trx
+          --collect:"XPlat Code Coverage"
+          --results-directory ./TestResults
+
+      - name: Keep the test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-test-results
+          path: TestResults
+
+  frontend:
+    name: Frontend (build and test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: ecommerce-web
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22        # use the same major version as `node -v` on your PC
+          cache: npm
+          cache-dependency-path: ecommerce-web/package-lock.json
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Production build
+        run: npm run build
+
+      - name: Unit tests
+        # TODO: delete the next line once the Angular tests are finished
+        continue-on-error: true
+        run: npm test -- --watch=false
+        # If your project uses Karma (package.json mentions "karma"),
+        # use:  npm test -- --watch=false --browsers=ChromeHeadless

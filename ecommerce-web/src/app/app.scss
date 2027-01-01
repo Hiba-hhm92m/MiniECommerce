@@ -4,7 +4,11 @@
   min-height: 100vh;
 }
 
-main { flex: 1; }
+main { 
+  flex: 1; 
+  margin-inline-start: 10%;
+  margin-inline-end: 10%;
+}
 
 .site-header {
   position: sticky;

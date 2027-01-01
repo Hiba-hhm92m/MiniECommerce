@@ -11,6 +11,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ECommerce.Infrastructure", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ECommerce.Api", "ECommerce.Api\ECommerce.Api.csproj", "{2728DFD4-1854-4953-A0BB-9606A4AA62DF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ECommerce.UnitTests", "ECommerce.UnitTests\ECommerce.UnitTests.csproj", "{531E6436-73F7-468D-933B-F89FC0E73C06}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ECommerce.IntegrationTests", "ECommerce.IntegrationTests\ECommerce.IntegrationTests.csproj", "{936D763C-82A7-4A2E-952B-3B248A7CAC0C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -36,5 +40,13 @@ Global
 		{2728DFD4-1854-4953-A0BB-9606A4AA62DF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2728DFD4-1854-4953-A0BB-9606A4AA62DF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2728DFD4-1854-4953-A0BB-9606A4AA62DF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{531E6436-73F7-468D-933B-F89FC0E73C06}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{531E6436-73F7-468D-933B-F89FC0E73C06}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{531E6436-73F7-468D-933B-F89FC0E73C06}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{531E6436-73F7-468D-933B-F89FC0E73C06}.Release|Any CPU.Build.0 = Release|Any CPU
+		{936D763C-82A7-4A2E-952B-3B248A7CAC0C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{936D763C-82A7-4A2E-952B-3B248A7CAC0C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{936D763C-82A7-4A2E-952B-3B248A7CAC0C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{936D763C-82A7-4A2E-952B-3B248A7CAC0C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

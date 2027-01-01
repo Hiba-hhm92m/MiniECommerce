@@ -12,15 +12,20 @@ public class DashboardService : IDashboardService
     private const int LowStockThreshold = 5;
 
     private readonly AppDbContext _db;
+    private readonly TimeProvider _time;
 
-    public DashboardService(AppDbContext db) => _db = db;
+    public DashboardService(AppDbContext db, TimeProvider time)
+    {
+        _db = db;
+        _time = time;
+    }
 
     public async Task<DashboardDto> GetAsync(int days)
     {
         days = Math.Clamp(days, 1, 365);
 
         // Whole UTC days. "30 days" = today plus the 29 days before it.
-        var to = DateTime.UtcNow.Date.AddDays(1);        // exclusive upper bound
+        var to = _time.GetUtcNow().UtcDateTime.Date.AddDays(1);         // exclusive upper bound
         var from = to.AddDays(-days);                     // inclusive
         var previousFrom = from.AddDays(-days);
 

@@ -22,6 +22,7 @@ public class OrderService : IOrderService
         var lines = dto.Items
             .GroupBy(i => i.ProductId)
             .Select(g => new { ProductId = g.Key, Quantity = g.Sum(i => i.Quantity) })
+            .OrderBy(l => l.ProductId)
             .ToList();
 
         if (lines.Any(l => l.Quantity > MaxQuantityPerProduct))

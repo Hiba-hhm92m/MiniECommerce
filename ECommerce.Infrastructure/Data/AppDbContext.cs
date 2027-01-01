@@ -79,5 +79,11 @@ namespace ECommerce.Infrastructure.Data
                       .OnDelete(DeleteBehavior.Restrict);
             });
         }
+
+
+        protected override void ConfigureConventions(ModelConfigurationBuilder builder)
+        {
+            builder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+        }
     }
 }

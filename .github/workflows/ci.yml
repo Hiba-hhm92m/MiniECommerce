@@ -63,7 +63,7 @@ jobs:
 
       - name: Run tests
         env:
-          TEST_SQL_CONNECTION: "Server=localhost,1433;Database=master;User Id=sa;Password=Ci_Test_Passw0rd_2026;TrustServerCertificate=True"
+          TEST_SQL_CONNECTION: "Server=localhost,1433;Database=master;User Id=sa;Password=Ci_Pass_hiba;TrustServerCertificate=True"
         run: >
           dotnet test ECommerce.sln --configuration Release --no-build
           --logger trx
